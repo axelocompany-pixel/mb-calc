@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mekar Bhuana — Deal Calculator (ZML-MB-01)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF7; --ink:#1B1B18; --muted:#6B6A63; --line:#E6E4DC;
+    --jade:#2F6B5E; --jade-soft:#EAF1EE; --clay:#B5683C; --clay-soft:#F7ECE4;
+    --card:#FFFFFF; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(20,20,16,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .topbar>div:first-child{flex:1 1 240px;min-width:0}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--jade);font-weight:600}
+  h1{font-size:25px;line-height:1.15;margin:.3em 0 .15em;font-weight:700;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .lang{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+  .lang button{font-family:inherit;font-size:13px;font-weight:600;padding:7px 13px;border:0;background:#fff;color:var(--muted);cursor:pointer}
+  .lang button.on{background:var(--jade);color:#fff}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+  .fact b{font-family:'JetBrains Mono',monospace}
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .card h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:600}
+  .field{margin-bottom:15px}
+  .field label{display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:6px;gap:8px}
+  .field label .hint{color:var(--muted);font-weight:400;font-size:12px;text-align:right}
+  input[type=number]{width:100%;font-family:'JetBrains Mono',monospace;font-size:16px;
+    padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  input[type=number]:focus{outline:2px solid var(--jade);border-color:var(--jade)}
+  .suffix{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--ink);cursor:pointer;font-weight:500}
+  .chk input{width:18px;height:18px;accent-color:var(--jade);cursor:pointer}
+  .rowchk{display:flex;align-items:center;gap:9px;cursor:pointer}
+  .rowchk input{width:18px;height:18px;accent-color:var(--clay);cursor:pointer;flex:none}
+  .row.off{opacity:.45}
+  input[type=number]:disabled{background:#F2F1EC;color:var(--muted);opacity:.7}
+  /* rate slider block */
+  .ratebox{background:var(--jade-soft);border:1px solid #D7E5E0;border-radius:14px;padding:16px 16px 18px;margin-bottom:18px}
+  .ratehead{display:flex;justify-content:space-between;align-items:baseline}
+  .ratehead .lab{font-size:13px;font-weight:600;color:var(--jade)}
+  .ratehead .big{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;color:var(--ink);line-height:1}
+  .ratehead .big small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:8px 0 0;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:linear-gradient(#fff,#fff)}
+  input[type=range]::-moz-range-track{height:7px;border-radius:6px;background:#fff;border:1px solid #cdded8}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--jade);
+    border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-11px}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--jade);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .scaleends{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px}
+  .chips{display:flex;gap:6px;margin-top:12px}
+  .chips button{flex:1;font-family:'JetBrains Mono',monospace;font-size:13px;padding:8px;border:1px solid #cdded8;
+    background:#fff;border-radius:8px;cursor:pointer;transition:.12s;color:var(--ink)}
+  .chips button.on{background:var(--jade);color:#fff;border-color:var(--jade)}
+  .divider{height:1px;background:var(--line);margin:18px 0}
+  .flow{display:flex;flex-direction:column;gap:2px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 14px;border-radius:9px;gap:10px}
+  .row .lbl{font-size:14px}
+  .row .lbl small{display:block;color:var(--muted);font-size:12px}
+  .row .val{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:15px;white-space:nowrap;text-align:right}
+  .row .val .u{display:block;color:var(--muted);font-weight:400;font-size:12px}
+  .row.gross{background:var(--jade-soft)}
+  .row.minus .val .big{color:var(--clay)}
+  .row.sum{background:#F4F3EE;font-weight:600}
+  .row.profit{background:var(--ink);color:#fff;margin-top:2px}
+  .row.profit .val,.row.profit .lbl{color:#fff}
+  .row.profit .val .u{color:#C9C8C0}
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .box.recv{background:var(--jade-soft);border-color:#cdded8}
+  .box.recv .who{color:var(--jade)}
+  .box.win{background:var(--clay-soft);border-color:var(--clay)}
+  .box .who{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+  .box .amt{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;margin-top:4px}
+  .box .amt .u{font-family:'JetBrains Mono',monospace;display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .box.win .who{color:var(--clay)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.num{font-family:'JetBrains Mono',monospace}
+  tr.hl td{background:var(--jade-soft)}
+  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .foot{margin-top:24px;font-size:12px;color:var(--muted);text-align:center}
+  @media(max-width:560px){
+    .wrap{padding:20px 14px 56px}
+    h1{font-size:21px}.sub{font-size:13px}
+    .card{padding:16px;border-radius:14px}
+    .row{padding:10px 12px}.row .lbl{font-size:13px}.row .val{font-size:14px}
+    .box .amt{font-size:18px}
+    th,td{padding:8px 8px}table{font-size:12px}
+    .lang button{padding:6px 11px}
+    .ratehead .big{font-size:26px}
+    .summary{grid-template-columns:1fr}
+  }
+  @media(max-width:380px){.summary{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">ZML-MB-01 · PT Zen Mind Lab</div>
+      <h1 data-i18n="title">Калькулятор сделки — участок Mekar Bhuana</h1>
+      <p class="sub" data-i18n="sub">SHM 1088 · лиз 25 лет (15.08.2024 → 15.08.2049). Курс на 22.06.2026 ≈ 17 800 Rp / $1.</p>
+    </div>
+    <div class="lang">
+      <button id="lng-ru" class="on">RU</button><button id="lng-en">EN</button>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><span data-i18n="f_area">Площадь:</span> <b data-i18n="f_area_v">9 ар (905 м²)</b></div>
+    <div class="fact"><span data-i18n="f_left">Остаток лиза:</span> <b id="f-years">23 г.</b></div>
+    <div class="fact"><span data-i18n="f_quote">Котировка:</span> <b data-i18n="f_quote_v">юта/ар/год</b></div>
+    <div class="fact"><span data-i18n="f_tax">Налог:</span> <b data-i18n="f_tax_v">на покупателе</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 data-i18n="h_params">Параметры</h2>
+
+      <div class="ratebox">
+        <div class="ratehead">
+          <span class="lab" data-i18n="l_rate">Ставка продажи</span>
+          <span class="big"><span id="rateView">7.0</span><small data-i18n="u_rate">юта/ар/год</small></span>
+        </div>
+        <input type="range" id="rate" min="4" max="8" step="0.1" value="7">
+        <div class="scaleends"><span>4.0</span><span>8.0</span></div>
+        <div class="chips" id="chips">
+          <button data-v="7"></button><button data-v="6.6"></button><button data-v="6"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span data-i18n="l_years">Остаток лиза</span> <span class="hint" data-i18n="u_years">лет</span></label>
+        <input type="number" id="years" value="23" step="0.5" min="0">
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span data-i18n="l_agent">Комиссия агентству</span> <span class="hint" data-i18n="u_pct">% от цены</span></label>
+        <div style="display:flex;align-items:center;gap:8px"><input type="number" id="agent" value="5" step="0.5" min="0"><span class="suffix">%</span></div>
+      </div>
+      <div class="field">
+        <label><span data-i18n="l_father">Комиссия отцу (Михаилу)</span> <span class="hint" data-i18n="u_pct">% от цены</span></label>
+        <div style="display:flex;align-items:center;gap:8px"><input type="number" id="father" value="4" step="0.5" min="0"><span class="suffix">%</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label><span data-i18n="l_cost">Себестоимость</span> <span class="hint" data-i18n="u_cost">ставка покупки · юта/ар/год</span></label>
+        <input type="number" id="cost" value="3.5" step="0.1" min="0">
+      </div>
+      <div class="field">
+        <label><span data-i18n="l_costyears">Срок при покупке</span> <span class="hint" data-i18n="u_years">лет</span></label>
+        <input type="number" id="costyears" value="25" step="0.5" min="0">
+      </div>
+      <div class="field">
+        <label><span data-i18n="l_fx">Курс</span> <span class="hint" data-i18n="u_fx">IDR за $1</span></label>
+        <input type="number" id="fx" value="17800" step="50" min="1">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="h_break">Раскладка</h2>
+      <div class="flow">
+        <div class="row gross">
+          <div class="lbl"><span data-i18n="r_gross">Общая цена для покупателя</span><small data-i18n="r_gross_s">ставка × 9 ар × остаток лет</small></div>
+          <div class="val"><span class="big" id="o-gross">—</span><span class="u" id="o-gross-usd"></span></div>
+        </div>
+        <div class="row minus" id="row-agent">
+          <div class="lbl"><label class="rowchk"><input type="checkbox" id="agentOn" checked> <span data-i18n="r_agent">− Агентству</span> <span id="o-agent-pct"></span></label></div>
+          <div class="val"><span class="big" id="o-agent">—</span><span class="u" id="o-agent-usd"></span></div>
+        </div>
+        <div class="row minus">
+          <div class="lbl"><span data-i18n="r_father">− Отцу / Михаилу</span> <span id="o-father-pct"></span></div>
+          <div class="val"><span class="big" id="o-father">—</span><span class="u" id="o-father-usd"></span></div>
+        </div>
+        <div class="row sum">
+          <div class="lbl"><span data-i18n="r_net">Компания получает</span><small data-i18n="r_net_s">после всех комиссий</small></div>
+          <div class="val"><span class="big" id="o-net">—</span><span class="u" id="o-net-usd"></span></div>
+        </div>
+        <div class="row minus">
+          <div class="lbl"><span data-i18n="r_cost">− Возврат вложений</span><small data-i18n="r_cost_s">что заплатили за лиз изначально</small></div>
+          <div class="val"><span class="big" id="o-cost">—</span><span class="u" id="o-cost-usd"></span></div>
+        </div>
+        <div class="row profit">
+          <div class="lbl" data-i18n="r_profit">Чистая прибыль компании</div>
+          <div class="val"><span class="big" id="o-profit">—</span><span class="u" id="o-profit-usd"></span></div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="box">
+          <div class="who" data-i18n="s_comm">Комиссии всего</div>
+          <div class="amt"><span id="o-commtot">—</span><span class="u" id="o-commtot-usd"></span></div>
+        </div>
+        <div class="box recv">
+          <div class="who" data-i18n="s_recv">Получено за участок</div>
+          <div class="amt"><span id="o-net2">—</span><span class="u" id="o-net2-usd"></span></div>
+        </div>
+        <div class="box win">
+          <div class="who" data-i18n="s_profit">Чистая прибыль</div>
+          <div class="amt"><span id="o-profit2">—</span><span class="u" id="o-profit2-usd"></span></div>
+        </div>
+        <div class="box">
+          <div class="who" data-i18n="s_recv">Получено за участок</div>
+          <div class="amt"><span id="o-net2">—</span><span class="u" id="o-net2-usd"></span></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <h2 data-i18n="h_scen">Сценарии по ставке</h2>
+      <div class="tscroll"><table>
+        <thead><tr>
+          <th data-i18n="t_rate">Ставка</th><th data-i18n="t_price">Цена покупателю</th>
+          <th data-i18n="t_comm">Комиссии</th><th data-i18n="t_profit">Прибыль компании</th>
+        </tr></thead>
+        <tbody id="scen"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <p class="foot" data-i18n="foot">Себестоимость = ставка покупки × 9 ар × срок покупки. Расчёт справочный — финальные суммы зависят от условий с агентом и нотариусом.</p>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var AR=9, lang='ru';
+  var T={
+   ru:{title:"Калькулятор сделки — участок Mekar Bhuana",
+     sub:"SHM 1088 · лиз 25 лет (15.08.2024 → 15.08.2049). Курс на 22.06.2026 ≈ 17 800 Rp / $1.",
+     f_area:"Площадь:",f_area_v:"9 ар (905 м²)",f_left:"Остаток лиза:",f_quote:"Котировка:",f_quote_v:"юта/ар/год",f_tax:"Налог:",f_tax_v:"на покупателе",
+     h_params:"Параметры",l_rate:"Ставка продажи",u_rate:"юта/ар/год",l_years:"Остаток лиза",u_years:"лет",
+     l_agent:"Комиссия агентству",u_pct:"% от цены",l_father:"Комиссия отцу (Михаилу)",
+     c_agent:"Учитывать комиссию агента",
+     l_cost:"Себестоимость",u_cost:"ставка покупки · юта/ар/год",l_costyears:"Срок при покупке",l_fx:"Курс",u_fx:"IDR за $1",
+     h_break:"Раскладка",r_gross:"Общая цена для покупателя",r_gross_s:"ставка × 9 ар × остаток лет",
+     r_agent:"− Агентству",r_father:"− Отцу / Михаилу",r_net:"Компания получает",r_net_s:"после всех комиссий",
+     r_cost:"− Возврат вложений",r_cost_s:"что заплатили за лиз изначально",r_profit:"Чистая прибыль компании",
+     s_comm:"Комиссии всего",s_profit:"Чистая прибыль",s_recv:"Получено за участок",h_scen:"Сценарии по ставке",
+     t_rate:"Ставка",t_price:"Цена покупателю",t_comm:"Комиссии",t_profit:"Прибыль компании",
+     foot:"Себестоимость = ставка покупки × 9 ар × срок покупки. Расчёт справочный — финальные суммы зависят от условий с агентом и нотариусом.",
+     yr:" г.",bn:" млрд Rp",mn:" млн Rp"},
+   en:{title:"Deal Calculator — Mekar Bhuana plot",
+     sub:"SHM 1088 · 25-year lease (15 Aug 2024 → 15 Aug 2049). FX on 22 Jun 2026 ≈ Rp 17,800 / $1.",
+     f_area:"Area:",f_area_v:"9 are (905 m²)",f_left:"Lease left:",f_quote:"Quoted in:",f_quote_v:"juta/are/yr",f_tax:"Transfer tax:",f_tax_v:"paid by buyer",
+     h_params:"Inputs",l_rate:"Sale rate",u_rate:"juta/are/yr",l_years:"Lease remaining",u_years:"years",
+     l_agent:"Agency commission",u_pct:"% of price",l_father:"Commission to father (Michael)",
+     c_agent:"Include agent commission",
+     l_cost:"Cost basis",u_cost:"purchase rate · juta/are/yr",l_costyears:"Term at purchase",l_fx:"FX rate",u_fx:"IDR per $1",
+     h_break:"Breakdown",r_gross:"Total price to buyer",r_gross_s:"rate × 9 are × years left",
+     r_agent:"− Agency",r_father:"− Father / Michael",r_net:"Company receives",r_net_s:"after all commissions",
+     r_cost:"− Return of investment",r_cost_s:"what was paid for the lease upfront",r_profit:"Company net profit",
+     s_comm:"Total commissions",s_profit:"Net profit",s_recv:"Received for plot",h_scen:"Rate scenarios",
+     t_rate:"Rate",t_price:"Price to buyer",t_comm:"Commissions",t_profit:"Company profit",
+     foot:"Cost basis = purchase rate × 9 are × term at purchase. For reference only — final figures depend on agent and notary terms.",
+     yr:" yr",bn:" bn Rp",mn:" mn Rp"}
+  };
+  function loc(){return lang==='ru'?'ru-RU':'en-US';}
+  function num(id){var v=parseFloat($(id).value);return isNaN(v)?0:v;}
+  function fmt(j){if(!isFinite(j))return '—';var idr=j*1e6;
+    if(Math.abs(idr)>=1e9)return (idr/1e9).toLocaleString(loc(),{maximumFractionDigits:2})+T[lang].bn;
+    return Math.round(idr/1e6).toLocaleString(loc())+T[lang].mn;}
+  function usd(j,fx){if(!fx)return '';return '≈ $'+Math.round((j*1e6)/fx).toLocaleString(loc());}
+  function calc(rate){
+    var years=num('years'),father=num('father'),costRate=num('cost'),costYears=num('costyears');
+    var useAgent=$('agentOn').checked, agent=useAgent?num('agent'):0;
+    var gross=rate*AR*years, agentFee=gross*agent/100, fatherFee=gross*father/100;
+    var commTot=agentFee+fatherFee, net=gross-commTot, cost=costRate*AR*costYears, profit=net-cost;
+    return {gross:gross,agentFee:agentFee,fatherFee:fatherFee,commTot:commTot,net:net,cost:cost,profit:profit,agent:agent,father:father};
+  }
+  function set(id,j){var e=$(id);if(e)e.textContent=fmt(j);}
+  function setU(id,j,fx){var e=$(id);if(e)e.textContent=usd(j,fx);}
+  function render(){
+    var fx=num('fx'), rate=num('rate'), r=calc(rate);
+    var aon=$('agentOn').checked;
+    $('agent').disabled=!aon;
+    $('row-agent').classList.toggle('off',!aon);
+    $('rateView').textContent=rate.toLocaleString(loc(),{minimumFractionDigits:1});
+    set('o-gross',r.gross);setU('o-gross-usd',r.gross,fx);
+    set('o-agent',r.agentFee);setU('o-agent-usd',r.agentFee,fx);
+    set('o-father',r.fatherFee);setU('o-father-usd',r.fatherFee,fx);
+    set('o-net',r.net);setU('o-net-usd',r.net,fx);
+    set('o-cost',r.cost);setU('o-cost-usd',r.cost,fx);
+    set('o-profit',r.profit);setU('o-profit-usd',r.profit,fx);
+    set('o-commtot',r.commTot);setU('o-commtot-usd',r.commTot,fx);
+    set('o-profit2',r.profit);setU('o-profit2-usd',r.profit,fx);
+    set('o-net2',r.net);setU('o-net2-usd',r.net,fx);
+    $('o-agent-pct').textContent='('+r.agent+'%)';
+    $('o-father-pct').textContent='('+r.father+'%)';
+    $('f-years').textContent=num('years')+T[lang].yr;
+    var chips=document.querySelectorAll('#chips button');
+    for(var i=0;i<chips.length;i++){
+      chips[i].textContent=parseFloat(chips[i].getAttribute('data-v')).toLocaleString(loc(),{minimumFractionDigits:1});
+      chips[i].classList.toggle('on',Math.abs(parseFloat(chips[i].getAttribute('data-v'))-rate)<1e-9);
+    }
+    var body=$('scen');body.innerHTML='';
+    [7,6.6,6].forEach(function(v){var s=calc(v);var cur=Math.abs(v-rate)<1e-9;
+      var tr=document.createElement('tr');if(cur)tr.className='hl';
+      tr.innerHTML='<td class="num">'+v.toLocaleString(loc(),{minimumFractionDigits:1})+'</td><td class="num">'+fmt(s.gross)+'</td><td class="num">'+fmt(s.commTot)+'</td><td class="num">'+fmt(s.profit)+'</td>';
+      body.appendChild(tr);});
+  }
+  function applyLang(l){
+    lang=l;document.documentElement.lang=l;
+    var els=document.querySelectorAll('[data-i18n]');
+    for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-i18n');if(T[l][k]!==undefined)els[i].textContent=T[l][k];}
+    $('lng-ru').classList.toggle('on',l==='ru');$('lng-en').classList.toggle('on',l==='en');
+    render();
+  }
+  ['rate','years','agent','father','cost','costyears','fx'].forEach(function(id){
+    $(id).addEventListener('input',render);
+  });
+  $('agentOn').addEventListener('change',function(){
+    $('father').value = this.checked ? 4 : 5;
+    render();
+  });
+  var chips=document.querySelectorAll('#chips button');
+  for(var i=0;i<chips.length;i++){chips[i].addEventListener('click',function(){
+    $('rate').value=this.getAttribute('data-v');render();});}
+  $('lng-ru').addEventListener('click',function(){applyLang('ru');});
+  $('lng-en').addEventListener('click',function(){applyLang('en');});
+  applyLang('ru');
+})();
+</script>
+</body>
+</html>
